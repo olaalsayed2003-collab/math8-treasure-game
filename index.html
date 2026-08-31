@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>مغامرة استخراج الكنز الذهبي</title>
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+        }
+
+        :root {
+            --primary-gold: #f39c12;
+            --dark-gold: #d35400;
+            --accent-gold: #f1c40f;
+            --wood-dark: #3e2723;
+            --wood-light: #5d4037;
+            --paper-bg: #f5e6c8;
+            --paper-border: #d7ccc8;
+            --text-color: #2c3e50;
+            --success-color: #27ae60;
+            --error-color: #c0392b;
+        }
+
+        body {
+            background-color: #1a0f07;
+            background-image: radial-gradient(#2c1810 15%, transparent 16%), radial-gradient(#2c1810 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            direction: rtl;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--paper-bg);
+            border: 12px solid var(--wood-dark);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 50px rgba(139, 69, 19, 0.3);
+            position: relative;
+            overflow: hidden;
+            min-height: 620px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Elements decor */
+        .corner-decor {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--primary-gold);
+            z-index: 5;
+            pointer-events: none;
+        }
+        .top-left { top: 5px; left: 5px; border-right: none; border-bottom: none; }
+        .top-right { top: 5px; right: 5px; border-left: none; border-bottom: none; }
+        .bottom-left { bottom: 5px; left: 5px; border-right: none; border-top: none; }
+        .bottom-right { bottom: 5px; right: 5px; border-left: none; border-top: none; }
+
+        /* Screens */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            width: 100%;
+            height: 100%;
+            flex-grow: 1;
+            text-align: center;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Header Bar */
+        .header-bar {
+            width: 100%;
+            background: var(--wood-dark);
+            color: #fff;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--primary-gold);
+            font-size: 1.1rem;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .header-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--primary-gold);
+        }
+
+        /* Welcome Screen */
+        .welcome-title {
+            font-size: 2.2rem;
+            color: var(--wood-dark);
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            font-weight: 900;
+        }
+
+        .treasure-icon-large {
+            font-size: 5rem;
+            margin: 15px 0;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .input-group {
+            margin: 20px 0;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--wood-dark);
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 18px;
+            font-size: 1.2rem;
+            border: 3px solid var(--wood-light);
+            border-radius: 12px;
+            outline: none;
+            text-align: center;
+            background: #fff8eb;
+            color: var(--wood-dark);
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 10px rgba(243, 156, 18, 0.5);
+        }
+
+        .teacher-credits {
+            font-size: 1.1rem;
+            color: var(--wood-light);
+            font-weight: bold;
+            margin-top: 5px;
+            margin-bottom: 25px;
+            background: rgba(255,255,255,0.6);
+            padding: 6px 18px;
+            border-radius: 20px;
+            border: 1px dashed var(--wood-light);
+        }
+
+        /* Buttons */
+        .btn-main {
+            background: linear-gradient(180deg, #f1c40f 0%, #d35400 100%);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.4rem;
+            font-weight: 900;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #8e44ad, 0 8px 15px rgba(0,0,0,0.4);
+            box-shadow: 0 6px 0 #a04000, 0 8px 15px rgba(0,0,0,0.4);
+            transition: all 0.1s;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #a04000, 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .btn-main:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #a04000, 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        /* Map Layout */
+        .map-screen-content {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .map-title {
+            font-size: 1.5rem;
+            color: var(--wood-dark);
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .map-container-path {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 450px;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .map-node {
+            width: 100%;
+            background: #fff;
+            border: 3px solid var(--wood-light);
+            border-radius: 15px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .map-node.locked {
+            background: #e0d5c1;
+            border-color: #a89f91;
+            opacity: 0.7;
+            cursor: not-allowed;
+            filter: grayscale(0.6);
+        }
+
+        .map-node.active-stage {
+            background: #fff8e1;
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 15px rgba(243, 156, 18, 0.6);
+            transform: scale(1.03);
+            animation: pulse-node 1.8s infinite;
+        }
+
+        .map-node.completed {
+            background: #e8f8f5;
+            border-color: var(--success-color);
+        }
+
+        @keyframes pulse-node {
+            0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(243, 156, 18, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+        }
+
+        .node-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--wood-dark);
+        }
+
+        .node-status-icon {
+            font-size: 1.5rem;
+        }
+
+        .path-arrow {
+            font-size: 1.2rem;
+            color: var(--wood-dark);
+            margin: -4px 0;
+            z-index: 1;
+        }
+
+        .treasure-node {
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            color: white;
+            border: 3px solid #b7950b;
+        }
+
+        .treasure-node .node-info {
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+        }
+
+        /* Question Screen */
+        .question-box {
+            background: #fff8eb;
+            border: 3px solid var(--wood-light);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            margin: 15px 0;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            color: var(--wood-dark);
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 550px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 3px solid var(--wood-light);
+            border-radius: 12px;
+            padding: 14px 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--wood-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 0 var(--paper-border);
+        }
+
+        .option-btn:hover {
+            background: #fff3e0;
+            border-color: var(--primary-gold);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        /* Math Fraction Styling */
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            padding: 0 4px;
+            font-size: 1.1em;
+        }
+
+        .fraction .numerator {
+            border-bottom: 2px solid var(--wood-dark);
+            padding-bottom: 2px;
+            line-height: 1;
+        }
+
+        .fraction .denominator {
+            padding-top: 2px;
+            line-height: 1;
+        }
+
+        .math-expr {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            direction: ltr; /* Keeps math left to right for logical consistency */
+        }
+
+        /* Feedback Modal/Toast */
+        .feedback-area {
+            min-height: 50px;
+            margin-top: 15px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .feedback-message {
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: none;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .feedback-message.correct {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .feedback-message.wrong {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        /* Victory Screen */
+        .chest-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .chest-icon {
+            font-size: 6rem;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));
+            animation: chestOpen 1s ease forwards;
+        }
+
+        @keyframes chestOpen {
+            0% { transform: scale(0.8) rotate(-5deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        .coins-animation {
+            font-size: 2rem;
+            margin: 10px 0;
+            animation: pulse-stars 1.5s infinite alternate;
+        }
+
+        @keyframes pulse-stars {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.2); }
+        }
+
+        .victory-title {
+            font-size: 2rem;
+            color: var(--dark-gold);
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .score-card {
+            background: #fff;
+            border: 3px dashed var(--primary-gold);
+            padding: 15px 30px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .score-val {
+            font-size: 2.5rem;
+            color: var(--success-color);
+            font-weight: 900;
+        }
+
+        .lesson-title {
+            font-size: 1.2rem;
+            color: var(--wood-dark);
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        /* Mute Control */
+        .sound-toggle {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0,0,0,0.1);
+            border: 1px solid var(--wood-light);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+
+        /* Mobile / touch optimization */
+        html { min-height: 100%; background: #1a0f07; }
+        body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+        button, input { -webkit-appearance: none; appearance: none; }
+        button { touch-action: manipulation; }
+        @media (max-width: 700px) {
+            body { padding: 0; align-items: stretch; }
+            .game-container {
+                max-width: none; width: 100%; min-height: 100dvh;
+                border-width: 7px; border-radius: 0;
+            }
+            .screen { padding: 18px 14px; min-height: calc(100dvh - 7px); }
+            .header-bar { padding: 8px 7px; gap: 6px; font-size: .82rem; flex-wrap: wrap; justify-content: center; }
+            .header-item { padding: 5px 8px; gap: 4px; }
+            .welcome-title { font-size: clamp(1.45rem, 7vw, 2rem); line-height: 1.25; }
+            .treasure-icon-large { font-size: clamp(3.2rem, 18vw, 5rem); margin: 10px 0; }
+            .input-group { max-width: 100%; margin: 14px 0; }
+            .input-group input { min-height: 52px; font-size: 16px; }
+            .teacher-credits { font-size: .95rem; margin-bottom: 18px; }
+            .btn-main { min-height: 52px; padding: 12px 28px; font-size: 1.15rem; }
+            .map-title { font-size: 1.15rem; line-height: 1.4; }
+            .map-container-path { max-width: 100%; gap: 6px; }
+            .map-node { min-height: 58px; padding: 10px 13px; }
+            .node-info { font-size: 1rem; gap: 8px; }
+            .node-status-icon { font-size: 1.25rem; }
+            .questionStageTitle { font-size: 1.35rem !important; }
+            .question-box { padding: 15px 12px; margin: 10px 0; }
+            .question-text { font-size: 1.2rem; line-height: 1.65; }
+            .options-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+            .option-btn { min-height: 58px; padding: 13px 10px; font-size: 1.1rem; line-height: 1.35; }
+            .feedback-area { min-height: 56px; margin-top: 8px; }
+            .feedback-message { font-size: 1.05rem; padding: 9px 12px; }
+            .chest-icon { font-size: 4.5rem; }
+            .victory-title { font-size: 1.55rem; line-height: 1.35; }
+            .score-val { font-size: 2rem; }
+            .sound-toggle { width: 42px; height: 42px; top: 8px; left: 8px; }
+        }
+        @media (max-width: 380px) {
+            .screen { padding: 14px 9px; }
+            .header-bar { font-size: .75rem; }
+            .header-item { padding: 4px 6px; }
+            .question-text { font-size: 1.08rem; }
+            .option-btn { font-size: 1rem; }
+        }
+        @media (min-width: 701px) {
+            .game-container { min-height: min(760px, 96vh); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- Decorative Corners -->
+        <div class="corner-decor top-left"></div>
+        <div class="corner-decor top-right"></div>
+        <div class="corner-decor bottom-left"></div>
+        <div class="corner-decor bottom-right"></div>
+
+        <button type="button" class="sound-toggle" id="soundToggle" title="تشغيل/كتم الصوت" aria-label="تشغيل أو كتم الصوت">🔊</button>
+
+        <!-- Top Header Info (Hidden on Welcome screen) -->
+        <div class="header-bar" id="headerBar" style="display: none;">
+            <div class="header-item">
+                👤 <span id="hdrStudentName">البطل</span>
+            </div>
+            <div class="header-item">
+                🗺️ <span id="hdrStageNum">المرحلة: ١ من ٥</span>
+            </div>
+            <div class="header-item">
+                ⭐ <span id="hdrScore">النقاط: ٠ / ١٠٠</span>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: Welcome -->
+        <div class="screen active" id="welcomeScreen">
+            <h1 class="welcome-title">🏆 مغامرة استخراج الكنز الذهبي 🏆</h1>
+            
+            <div class="treasure-icon-large">🗝️🏴‍☠️🧩</div>
+
+            <div class="input-group">
+                <label for="playerNameInput">"أدخل اسمك يا بطل"</label>
+                <input type="text" id="playerNameInput" placeholder="اكتب اسمك هنا..." autocomplete="off">
+            </div>
+
+            <div class="teacher-credits">
+                إعداد: أ. علا محسن السيد
+            </div>
+
+            <button type="button" class="btn-main" onclick="startGame()">
+                ابدأ المغامرة 🚀
+            </button>
+        </div>
+
+        <!-- SCREEN 2: Map Screen -->
+        <div class="screen" id="mapScreen">
+            <div class="map-screen-content">
+                <div class="map-title">🧭 خريطة الكنز - اختر المرحلة المتاحة</div>
+
+                <div class="map-container-path">
+                    <!-- Stage 1 -->
+                    <div class="map-node active-stage" id="node1" onclick="enterStage(1)">
+                        <div class="node-info">
+                            <span class="node-status-icon">🔐</span>
+                            <span>المرحلة ١</span>
+                        </div>
+                        <span id="nodeBadge1">ابدأ هنا</span>
+                    </div>
+
+                    <div class="path-arrow">⬇</div>
+
+                    <!-- Stage 2 -->
+                    <div class="map-node locked" id="node2" onclick="enterStage(2)">
+                        <div class="node-info">
+                            <span class="node-status-icon">🔐</span>
+                            <span>المرحلة ٢</span>
+                        </div>
+                        <span id="nodeBadge2">مغلق</span>
+                    </div>
+
+                    <div class="path-arrow">⬇</div>
+
+                    <!-- Stage 3 -->
+                    <div class="map-node locked" id="node3" onclick="enterStage(3)">
+                        <div class="node-info">
+                            <span class="node-status-icon">🔐</span>
+                            <span>المرحلة ٣</span>
+                        </div>
+                        <span id="nodeBadge3">مغلق</span>
+                    </div>
+
+                    <div class="path-arrow">⬇</div>
+
+                    <!-- Stage 4 -->
+                    <div class="map-node locked" id="node4" onclick="enterStage(4)">
+                        <div class="node-info">
+                            <span class="node-status-icon">🔐</span>
+                            <span>المرحلة ٤</span>
+                        </div>
+                        <span id="nodeBadge4">مغلق</span>
+                    </div>
+
+                    <div class="path-arrow">⬇</div>
+
+                    <!-- Stage 5 -->
+                    <div class="map-node locked" id="node5" onclick="enterStage(5)">
+                        <div class="node-info">
+                            <span class="node-status-icon">🔐</span>
+                            <span>المرحلة ٥</span>
+                        </div>
+                        <span id="nodeBadge5">مغلق</span>
+                    </div>
+
+                    <div class="path-arrow">⬇</div>
+
+                    <!-- Treasure Chest -->
+                    <div class="map-node treasure-node locked" id="nodeTreasure">
+                        <div class="node-info">
+                            <span class="node-status-icon">💰</span>
+                            <span>الكنز الذهبي</span>
+                        </div>
+                        <span>🏆</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: Question Screen -->
+        <div class="screen" id="questionScreen">
+            <h2 id="questionStageTitle" style="color: var(--wood-dark); margin-bottom: 10px;">المرحلة الأولى</h2>
+            
+            <div class="question-box">
+                <div class="question-text" id="questionText">
+                    <!-- Question dynamically loaded -->
+                </div>
+            </div>
+
+            <div class="options-grid" id="optionsContainer">
+                <!-- Options dynamically loaded -->
+            </div>
+
+            <div class="feedback-area">
+                <div class="feedback-message" id="feedbackMessage"></div>
+            </div>
+        </div>
+
+        <!-- SCREEN 4: Victory Screen -->
+        <div class="screen" id="victoryScreen">
+            <div class="chest-container">
+                <div class="chest-icon">👑🎁💎</div>
+            </div>
+
+            <div class="coins-animation">✨ 🪙 🌟 🪙 ✨</div>
+
+            <h1 class="victory-title">🎉 مبروك يا <span id="vicStudentName">بطل</span>! 🎉</h1>
+
+            <p style="font-size: 1.4rem; font-weight: bold; color: var(--wood-dark);">
+                لقد نجحت في استخراج الكنز الذهبي! 💰🏆
+            </p>
+
+            <div class="score-card">
+                <div>لقد حصلت على:</div>
+                <div class="score-val">١٠٠ / ١٠٠</div>
+            </div>
+
+            <div class="lesson-title">
+                أحسنت في درس:<br>
+                <strong>"جمع الأعداد النسبية وطرحها"</strong>
+            </div>
+
+            <div class="teacher-credits" style="margin-top: 15px;">
+                إعداد: أ. علا محسن السيد
+            </div>
+
+            <button type="button" class="btn-main" onclick="resetGame()" style="margin-top: 15px;">
+                🔄 العب مرة أخرى
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Soft Web Audio API Sound Generator
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.ctx = new AudioContext();
+                    }
+                }
+            }
+
+            playCorrect() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.2); // G5
+                osc.frequency.exponentialRampToValueAtTime(1046.50, now + 0.3); // C6
+
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.5);
+            }
+
+            playWrong() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(220, now); // A3
+                osc.frequency.setValueAtTime(180, now + 0.15); // Low tone
+
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.35);
+            }
+
+            playVictory() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const notes = [523.25, 659.25, 783.99, 987.77, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const now = this.ctx.currentTime + (idx * 0.12);
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                });
+            }
+
+            playClick() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(200, now + 0.05);
+
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        }
+
+        const audio = new SoundEffects();
+
+        // Sound Toggle Button
+        document.getElementById('soundToggle').addEventListener('click', () => {
+            audio.muted = !audio.muted;
+            document.getElementById('soundToggle').textContent = audio.muted ? '🔇' : '🔊';
+        });
+
+        // Game State
+        let studentName = "";
+        let currentStage = 1;
+        let score = 0;
+        let maxUnlockedStage = 1;
+
+        // Hindi-Arabic Numerals Converter
+        function toHindiNumerals(num) {
+            const hindiDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return num.toString().replace(/\d/g, d => hindiDigits[d]);
+        }
+
+        // Questions Data
+        const questionsData = [
+            {
+                stage: 1,
+                title: "المرحلة الأولى",
+                questionHtml: "ما قيمة ٠٫٤ + ٠٫٥ ؟",
+                options: [
+                    { label: "أ", text: "٠٫٩", isCorrect: true },
+                    { label: "ب", text: "٢", isCorrect: false },
+                    { label: "ج", text: "١", isCorrect: false },
+                    { label: "د", text: "٠٫٨", isCorrect: false }
+                ]
+            },
+            {
+                stage: 2,
+                title: "المرحلة الثانية",
+                questionHtml: "ما هو النظير الجمعي للعدد ٨؟",
+                options: [
+                    { label: "أ", text: '<span class="fraction"><span class="numerator">١</span><span class="denominator">٨</span></span>', isCorrect: false },
+                    { label: "ب", text: '<span class="fraction"><span class="numerator">١</span><span class="denominator">٩</span></span>', isCorrect: false },
+                    { label: "ج", text: "−٨", isCorrect: true },
+                    { label: "د", text: '<span class="math-expr">−<span class="fraction"><span class="numerator">١</span><span class="denominator">٨</span></span></span>', isCorrect: false }
+                ]
+            },
+            {
+                stage: 3,
+                title: "المرحلة الثالثة",
+                questionHtml: "أي من الآتي عبارة صحيحة؟",
+                options: [
+                    { label: "أ", text: "عملية الجمع مغلقة على ن", isCorrect: false },
+                    { label: "ب", text: "عملية الجمع تبديلية على ن", isCorrect: false },
+                    { label: "ج", text: "عملية الجمع تجميعية على ن", isCorrect: false },
+                    { label: "د", text: "جميع ما سبق", isCorrect: true }
+                ]
+            },
+            {
+                stage: 4,
+                title: "المرحلة الرابعة",
+                questionHtml: 'ما الناتج الصحيح للعملية: <div style="margin-top:15px;" class="math-expr"><span class="fraction"><span class="numerator">٣</span><span class="denominator">٨</span></span> − <span class="fraction"><span class="numerator">١</span><span class="denominator">٨</span></span> = ؟</div>',
+                options: [
+                    { label: "أ", text: '<span class="fraction"><span class="numerator">٥</span><span class="denominator">٨</span></span>', isCorrect: false },
+                    { label: "ب", text: '<span class="fraction"><span class="numerator">٢</span><span class="denominator">٨</span></span>', isCorrect: true },
+                    { label: "ج", text: '<span class="fraction"><span class="numerator">٨</span><span class="denominator">٨</span></span>', isCorrect: false },
+                    { label: "د", text: '<span class="fraction"><span class="numerator">١</span><span class="denominator">٨</span></span>', isCorrect: false }
+                ]
+            },
+            {
+                stage: 5,
+                title: "المرحلة الخامسة",
+                questionHtml: "أي من الآتي عبارة صحيحة؟",
+                options: [
+                    { label: "أ", text: "عملية الطرح مغلقة على ن", isCorrect: false },
+                    { label: "ب", text: "عملية الطرح ليست تبديلية", isCorrect: false },
+                    { label: "ج", text: "أ + ب", isCorrect: true },
+                    { label: "د", text: "عملية الطرح تبديلية", isCorrect: false }
+                ]
+            }
+        ];
+
+        // Screen Navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function updateHeader() {
+            document.getElementById('hdrStudentName').textContent = studentName || "البطل";
+            document.getElementById('hdrStageNum').textContent = `المرحلة: ${toHindiNumerals(currentStage)} من ٥`;
+            document.getElementById('hdrScore').textContent = `النقاط: ${toHindiNumerals(score)} / ١٠٠`;
+        }
+
+        // Start with Enter on mobile/desktop keyboards
+        document.getElementById('playerNameInput').addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') startGame();
+        });
+
+        // Start Game
+        function startGame() {
+            const input = document.getElementById('playerNameInput').value.trim();
+            if (!input) {
+                alert("من فضلك أدخل اسمك يا بطل لتلعب!");
+                return;
+            }
+            audio.playClick();
+            studentName = input;
+            document.getElementById('headerBar').style.display = 'flex';
+            updateHeader();
+            showScreen('mapScreen');
+            updateMapUI();
+        }
+
+        // Update Map Interface
+        function updateMapUI() {
+            for (let i = 1; i <= 5; i++) {
+                const node = document.getElementById(`node${i}`);
+                const badge = document.getElementById(`nodeBadge${i}`);
+                const statusIcon = node.querySelector('.node-status-icon');
+
+                node.className = 'map-node';
+
+                if (i < maxUnlockedStage) {
+                    node.classList.add('completed');
+                    statusIcon.textContent = '✅';
+                    badge.textContent = 'تم الإنجاز';
+                } else if (i === maxUnlockedStage) {
+                    node.classList.add('active-stage');
+                    statusIcon.textContent = '🔓';
+                    badge.textContent = 'انقر للبدء';
+                } else {
+                    node.classList.add('locked');
+                    statusIcon.textContent = '🔐';
+                    badge.textContent = 'مغلق';
+                }
+            }
+
+            // Treasure node
+            const treasureNode = document.getElementById('nodeTreasure');
+            if (maxUnlockedStage > 5) {
+                treasureNode.className = 'map-node treasure-node active-stage';
+            } else {
+                treasureNode.className = 'map-node treasure-node locked';
+            }
+        }
+
+        // Enter Stage
+        function enterStage(stageNum) {
+            if (stageNum > maxUnlockedStage) return;
+            audio.playClick();
+            currentStage = stageNum;
+            updateHeader();
+            loadQuestion(stageNum - 1);
+            showScreen('questionScreen');
+        }
+
+        // Load Question Data
+        function loadQuestion(index) {
+            const q = questionsData[index];
+            document.getElementById('questionStageTitle').textContent = q.title;
+            document.getElementById('questionText').innerHTML = q.questionHtml;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            // Hide feedback
+            const fb = document.getElementById('feedbackMessage');
+            fb.style.display = 'none';
+            fb.className = 'feedback-message';
+
+            q.options.forEach((opt, optIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span>${opt.label})</span> <span>${opt.text}</span>`;
+                btn.onclick = () => checkAnswer(opt.isCorrect, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Check Answer
+        function checkAnswer(isCorrect, btnElement) {
+            const fb = document.getElementById('feedbackMessage');
+            
+            if (isCorrect) {
+                audio.playCorrect();
+                fb.textContent = "أحسنت يا بطل! ⭐ إجابة صحيحة.";
+                fb.className = "feedback-message correct";
+                fb.style.display = "block";
+
+                // Disable option buttons temporarily
+                document.querySelectorAll('.option-btn').forEach(b => b.style.pointerEvents = 'none');
+
+                setTimeout(() => {
+                    if (currentStage === maxUnlockedStage) {
+                        score += 20;
+                        maxUnlockedStage++;
+                    }
+
+                    if (maxUnlockedStage > 5) {
+                        // All stages completed -> Victory
+                        audio.playVictory();
+                        document.getElementById('vicStudentName').textContent = studentName;
+                        showScreen('victoryScreen');
+                    } else {
+                        // Return to map to proceed
+                        updateHeader();
+                        updateMapUI();
+                        showScreen('mapScreen');
+                    }
+                }, 1400);
+
+            } else {
+                audio.playWrong();
+                fb.textContent = "حاول مرة أخرى 💪";
+                fb.className = "feedback-message wrong";
+                fb.style.display = "block";
+            }
+        }
+
+        // Reset Game
+        function resetGame() {
+            audio.playClick();
+            currentStage = 1;
+            score = 0;
+            maxUnlockedStage = 1;
+            document.getElementById('playerNameInput').value = '';
+            document.getElementById('headerBar').style.display = 'none';
+            showScreen('welcomeScreen');
+        }
+    </script>
+</body>
+</html>
